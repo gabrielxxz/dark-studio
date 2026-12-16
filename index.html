@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Studio</title>
+<meta name="theme-color" content="#0b0b0f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b0b0f;--panel:#14141b;--line:#23232e;--text:#ececf1;--muted:#8a8a99;--accent:#c0392b;--accent2:#e74c3c;--ok:#2ecc71;--warn:#f1c40f;--err:#e74c3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{width:220px;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{font-weight:800;letter-spacing:.5px;font-size:18px;padding:0 10px 18px}
+.brand span{color:var(--accent2)}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--muted);transition:.2s}
+.nav a:hover{background:#1c1c26;color:var(--text)}
+.nav a.active{background:linear-gradient(90deg,rgba(192,57,43,.25),transparent);color:var(--text);box-shadow:inset 3px 0 var(--accent)}
+.nav svg{width:18px;height:18px;flex:none}
+main{flex:1;padding:28px 32px;max-width:1100px;width:100%;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:#34343f}
+.stat .n{font-size:28px;font-weight:700}
+.stat .l{color:var(--muted);font-size:13px}
+.section-title{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:26px 0 12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.2s}
+.row:hover{border-color:var(--accent)}
+.row .t{font-weight:600}
+.row .m{color:var(--muted);font-size:13px}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:#25252f;color:var(--muted);white-space:nowrap}
+.badge.done{background:rgba(46,204,113,.15);color:var(--ok)}
+.badge.running,.badge.queued{background:rgba(241,196,15,.15);color:var(--warn)}
+.badge.aguardando{background:rgba(155,89,182,.18);color:#d7bde2}
+.badge.error,.badge.interrupted{background:rgba(231,76,60,.15);color:var(--err)}
+.badge.cancelled{background:#2a2a33;color:var(--muted)}
+form{display:flex;flex-direction:column;gap:16px;max-width:620px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+input,select{background:#0f0f15;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;transition:border-color .2s}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#0f0f15;color:var(--muted);padding:8px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;transition:.2s}
+.chip.on{border-color:var(--accent2);color:var(--text);background:rgba(192,57,43,.18)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;width:max-content}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.danger{background:transparent;border:1px solid rgba(231,76,60,.5);color:var(--err)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.bar{height:10px;background:#1d1d27;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+video{width:100%;max-height:70vh;border-radius:14px;background:#000;border:1px solid var(--line)}
+.vert video{max-width:360px}
+.sec{border-left:3px solid var(--accent);padding:8px 14px;margin:10px 0;background:var(--panel);border-radius:0 10px 10px 0}
+.sec b{display:block;margin-bottom:4px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:8px 16px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
+.err{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.4);color:#ffb3aa;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px}
+.empty{color:var(--muted);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+textarea{background:#0f0f15;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;width:100%;min-height:90px;resize:vertical}
+.ok{color:var(--ok)} .no{color:var(--err)}
+@media (max-width:760px){
+  body{flex-direction:column}
+  nav{position:fixed;bottom:0;left:0;right:0;width:100%;height:auto;flex-direction:row;justify-content:space-around;padding:8px;border-right:0;border-top:1px solid var(--line);z-index:5}
+  .brand{display:none}
+  .nav{display:flex;width:100%;justify-content:space-around}
+  .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px}
+  main{padding:20px 16px 100px}
+  .kv{grid-template-columns:1fr}
+  .btn{width:100%;justify-content:center;padding:14px 18px}
+  .actions{flex-direction:column}
+  .chip{padding:10px 14px}
+  input,select,textarea{font-size:16px}
+  .row{padding:14px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">DARK<span>STUDIO</span></div>
+  <div class="nav">
+    <a href="#/dashboard" data-r="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Painel</a>
+    <a href="#/novo" data-r="novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Novo vídeo</a>
+    <a href="#/projetos" data-r="projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg>Projetos</a>
+    <a href="#/config" data-r="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Config</a>
+  </div>
+</nav>
+<main id="app"></main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = {queued:'Na fila', running:'Produzindo', done:'Pronto', error:'Erro', cancelled:'Cancelado', interrupted:'Interrompido', aguardando:'Aguardando você'};
+const badge = s => `<span class="badge ${esc(s)}">${STATUS[s] || esc(s)}</span>`;
+const dt = s => new Date(s).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'});
+const ACTIVE = ['queued','running','aguardando'];
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {headers: {'Content-Type': 'application/json'}, ...opts});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
+  return data;
+}
+
+let timer = null;
+const app = () => $('#app');
+const setView = html => { app().innerHTML = html; };
+
+function row(p) {
+  return `<a class="row" href="#/projeto/${esc(p.id)}">
+    <div><div class="t">${esc(p.title)}</div>
+    <div class="m">${esc(p.niche_label)} · ${esc(p.format)} · ${dt(p.created)}</div></div>
+    ${badge(p.status)}</a>`;
+}
+
+async function dashboard() {
+  const [stats, projects] = await Promise.all([api('/api/stats'), api('/api/projects')]);
+  const recent = projects.slice(0, 6);
+  const running = projects.filter(p => ACTIVE.includes(p.status));
+  setView(`
+    <h1>Painel</h1><p class="sub">Visão geral da sua produção</p>
+    <div class="grid">
+      <div class="card stat"><div class="n">${stats.total}</div><div class="l">Projetos</div></div>
+      <div class="card stat"><div class="n">${stats.done}</div><div class="l">Vídeos prontos</div></div>
+      <div class="card stat"><div class="n">${stats.running}</div><div class="l">Em processamento</div></div>
+      <div class="card stat"><div class="n">${stats.errors}</div><div class="l">Com erro ou cancelados</div></div>
+    </div>
+    <div class="actions"><a class="btn" href="#/novo">+ Novo vídeo</a></div>
+    ${running.length ? `<div class="section-title">Em processamento</div><div class="list">${running.map(row).join('')}</div>` : ''}
+    <div class="section-title">Projetos recentes</div>
+    ${recent.length ? `<div class="list">${recent.map(row).join('')}</div>`
+      : `<div class="empty">Nenhum projeto ainda. Crie o primeiro vídeo.</div>`}`);
+}
+
+async function novo() {
+  const niches = await api('/api/niches');
+  let niche = niches[0].key, fmt = '16:9', mode = 'automatico', images = 'banco';
+  setView(`
+    <h1>Novo vídeo</h1><p class="sub">Escolha o nicho, o tema e o formato. O restante é automático.</p>
+    <form id="f">
+      <label>Tema
+        <input name="tema" required minlength="2" maxlength="120" placeholder="Ex.: O farol abandonado no Atlântico Norte">
+      </label>
+      <div><div class="sub" style="margin:0 0 8px">Nicho</div>
+        <div class="chips" id="niches">${niches.map(n =>
+          `<button type="button" class="chip ${n.key === niche ? 'on' : ''}" data-k="${esc(n.key)}">${esc(n.label)}</button>`).join('')}
+        </div></div>
+      <div class="chips" id="fmts">
+        <button type="button" class="chip on" data-f="16:9">Horizontal 16:9</button>
+        <button type="button" class="chip" data-f="9:16">Vertical 9:16 (Shorts)</button>
+      </div>
+      <div class="chips" id="modes">
+        <button type="button" class="chip on" data-m="automatico">Automático</button>
+        <button type="button" class="chip" data-m="manual">Manual (reviso roteiro e narração)</button>
+      </div>
+      <div class="chips" id="imgs">
+        <button type="button" class="chip on" data-i="banco">Imagens reais (banco gratuito)</button>
+        <button type="button" class="chip" data-i="gerado">Cenas geradas</button>
+      </div>
+      <label>Volume da trilha dark: <span id="mv">15</span>%
+        <input type="range" name="music" min="0" max="60" step="5" value="15">
+      </label>
+      <label>Velocidade da narração: <span id="sv">1.00</span>x
+        <input type="range" name="speed" min="0.5" max="2" step="0.05" value="1">
+      </label>
+      <div id="msg"></div>
+      <button class="btn" id="go">Criar e iniciar produção</button>
+    </form>`);
+  $('#niches').onclick = e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    niche = b.dataset.k;
+    document.querySelectorAll('#niches .chip').forEach(c => c.classList.toggle('on', c === b));
+  };
+  $('#fmts').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    fmt = b.dataset.f;
+    document.querySelectorAll('#fmts .chip').forEach(c => c.classList.toggle('on', c === b));
+  };
+  $('#modes').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    mode = b.dataset.m;
+    document.querySelectorAll('#modes .chip').forEach(c => c.classList.toggle('on', c === b));
+  };
+  $('#imgs').onclick = e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    images = b.dataset.i;
+    document.querySelectorAll('#imgs .chip').forEach(c => c.classList.toggle('on', c === b));
+  };
+  $('#f').elements['music'].oninput = e => $('#mv').textContent = e.target.value;
+  $('#f').speed.oninput = e => $('#sv').textContent = Number(e.target.value).toFixed(2);
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#go'); btn.disabled = true;
+    try {
+      const p = await api('/api/projects', {method: 'POST', body: JSON.stringify({
+        title: e.target.tema.value, niche, format: fmt, speed: Number(e.target.speed.value), mode, images, music_volume: Number(e.target.elements['music'].value) / 100})});
+      location.hash = `#/projeto/${p.id}`;
+    } catch (err) {
+      $('#msg').innerHTML = `<div class="err">${esc(err.message)}</div>`;
+      btn.disabled = false;
+    }
+  };
+}
+
+async function projetos() {
+  const projects = await api('/api/projects');
+  setView(`<h1>Projetos</h1><p class="sub">Todos os seus vídeos e produções</p>
+    ${projects.length ? `<div class="list">${projects.map(row).join('')}</div>`
+      : `<div class="empty">Nenhum projeto ainda.</div>`}`);
+}
+
+function review(p) {
+  if (p.stage === 'roteiro') return `<div class="section-title">Revisar roteiro</div>
+    <p class="sub">Edite os textos à vontade. Depois aprove para gerar a narração.</p>
+    <form id="rv" onsubmit="return false">
+      ${p.sections.map((s, i) => `<div class="card" style="margin-bottom:10px">
+        <input name="t${i}" value="${esc(s[0])}" style="margin-bottom:8px;width:100%">
+        <textarea name="x${i}">${esc(s[1])}</textarea></div>`).join('')}
+      <div class="actions"><button type="button" class="btn ghost" id="save-rv">Salvar alterações</button>
+      <button type="button" class="btn" id="approve">Aprovar e gerar narração</button></div>
+    </form>`;
+  if (p.stage === 'narracao') return `<div class="section-title">Revisar narração</div>
+    <p class="sub">Ouça a narração completa antes de montar o vídeo.</p>
+    <audio controls preload="metadata" src="/media/${encodeURIComponent(p.id)}/narracao_completa.mp3" style="width:100%"></audio>
+    <div class="actions"><button type="button" class="btn" id="approve">Aprovar e montar vídeo</button></div>`;
+  return '';
+}
+
+async function renderSeo(p) {
+  const box = $('#seo'); if (!box) return;
+  let s;
+  try { s = await api(`/api/projects/${encodeURIComponent(p.id)}/seo`); }
+  catch (err) { box.innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  box.innerHTML = `<div class="card" style="display:grid;gap:14px">
+    <img src="/media/${encodeURIComponent(p.id)}/thumbnail.png?v=${Date.now()}" alt="Miniatura"
+      style="width:100%;max-width:640px;border-radius:12px;border:1px solid var(--line)">
+    <div><div style="color:var(--muted);font-size:13px;margin-bottom:8px">Títulos sugeridos (toque para usar)</div>
+      <div class="chips">${s.titles.map(t => `<button type="button" class="chip" data-title="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+    <form id="seoform" onsubmit="return false" style="max-width:none">
+      <label>Título<input name="titulo" maxlength="100" value="${esc(s.title)}"></label>
+      <label>Texto da miniatura<input name="miniatura" maxlength="60" value="${esc(s.thumb_text)}"></label>
+      <label>Descrição<textarea name="descricao" style="min-height:220px">${esc(s.description)}</textarea></label>
+      <label>Tags (separadas por vírgula)<input name="tags" value="${esc(s.tags.join(', '))}"></label>
+      <div class="actions"><button type="button" class="btn" id="seo-save">Salvar e atualizar miniatura</button>
+      <button type="button" class="btn ghost" id="seo-copy">Copiar título e descrição</button></div>
+    </form></div>`;
+  box.querySelectorAll('[data-title]').forEach(b => b.onclick = () => { $('#seoform').elements['titulo'].value = b.dataset.title; });
+  $('#seo-save').onclick = async () => {
+    const f = $('#seoform').elements;
+    try {
+      await api(`/api/projects/${encodeURIComponent(p.id)}/seo`, {method: 'PUT', body: JSON.stringify({
+        title: f['titulo'].value, description: f['descricao'].value,
+        tags: f['tags'].value.split(',').map(t => t.trim()).filter(Boolean), thumb_text: f['miniatura'].value})});
+      renderSeo(p);
+    } catch (err) { alert(err.message); }
+  };
+  $('#seo-copy').onclick = async () => {
+    const f = $('#seoform').elements;
+    try { await navigator.clipboard.writeText(`${f['titulo'].value}\n\n${f['descricao'].value}`); alert('Copiado.'); }
+    catch (err) { alert('Não foi possível copiar: ' + err.message); }
+  };
+}
+
+async function saveRoteiro(p) {
+  const f = $('#rv');
+  const sections = p.sections.map((_, i) => ({title: f[`t${i}`].value, text: f[`x${i}`].value}));
+  await api(`/api/projects/${encodeURIComponent(p.id)}/roteiro`, {method: 'PUT', body: JSON.stringify({sections})});
+}
+
+async function projeto(id) {
+  let p;
+  try { p = await api(`/api/projects/${encodeURIComponent(id)}`); }
+  catch (err) { setView(`<div class="err">${esc(err.message)}</div>`); return; }
+
+  const active = ACTIVE.includes(p.status);
+  const vertical = p.format === '9:16';
+  const media = `/media/${encodeURIComponent(p.id)}/`;
+  const files = (p.files || []).map(f =>
+    `<a class="btn ghost" href="${media}${encodeURIComponent(f)}" download>Baixar ${esc(f)}</a>`).join('');
+
+  setView(`
+    <h1>${esc(p.title)}</h1>
+    <p class="sub">${esc(p.niche_label)} · ${esc(p.format)} · narração ${Number(p.speed).toFixed(2)}x</p>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        ${badge(p.status)}<span class="m" style="color:var(--muted);font-size:13px">${esc(p.progress ?? 0)}%</span>
+      </div>
+      <p style="margin:12px 0 10px">${esc(p.message || '')}</p>
+      <div class="bar"><i style="width:${Number(p.progress || 0)}%"></i></div>
+      ${p.error ? `<div class="err" style="margin-top:14px">${esc(p.error)}</div>` : ''}
+      <div class="actions">
+        ${active ? `<button class="btn danger" id="cancel">Cancelar produção</button>` : ''}
+        ${['error','cancelled','interrupted'].includes(p.status) ? `<button class="btn" id="retry">Tentar novamente</button>` : ''}
+        ${!active ? `<button class="btn ghost" id="del">Excluir projeto</button>` : ''}
+      </div>
+    </div>
+    ${p.status === 'aguardando' ? review(p) : ''}
+    ${p.status === 'done' ? `
+      <div class="section-title">Vídeo final</div>
+      <div class="${vertical ? 'vert' : ''}"><video controls preload="metadata" src="${media}${encodeURIComponent(p.video)}"></video></div>
+      <div class="actions">
+        <a class="btn" href="${media}${encodeURIComponent(p.video)}" download>Baixar vídeo MP4</a>
+        ${files}
+      </div>` : ''}
+    ${p.status === 'done' ? `<div class="section-title">Publicação no YouTube</div><div id="seo"></div>` : ''}
+    <div class="section-title">Roteiro</div>
+    ${(p.sections || []).map(s => `<div class="sec"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('') || '<div class="empty">Roteiro ainda não gerado.</div>'}
+    ${(p.credits || []).length ? `<div class="section-title">Créditos das imagens</div>
+    <div class="card" style="font-size:13px">${p.credits.map(c => `<div style="margin-bottom:10px">Cena ${c.cena}: ${esc(c.title)}<br>
+      <span style="color:var(--muted)">${esc(c.artist || 'autor não informado')} · ${esc(c.license)} · ${esc(c.source)}</span>
+      ${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener" style="color:var(--accent2)">ver original</a>` : ''}</div>`).join('')}</div>` : ''}
+    <div class="section-title">Dados</div>
+    <div class="card kv">
+      <div>Criado em</div><div>${dt(p.created)}</div>
+      <div>Atualizado em</div><div>${dt(p.updated)}</div>
+      <div>Duração</div><div>${p.duration ? p.duration + ' s' : '—'}</div>
+      <div>Arquivos</div><div>${esc((p.files || []).join(', ')) || '—'}</div>
+    </div>`);
+
+  const post = (path, msg) => async () => {
+    try { await api(`/api/projects/${encodeURIComponent(p.id)}/${path}`, {method: 'POST'}); projeto(p.id); }
+    catch (err) { alert(err.message); }
+  };
+  if ($('#cancel')) $('#cancel').onclick = post('cancel');
+  if ($('#retry')) $('#retry').onclick = post('retry');
+  if ($('#del')) $('#del').onclick = async () => {
+    if (!confirm('Excluir este projeto e todos os arquivos gerados?')) return;
+    try { await api(`/api/projects/${encodeURIComponent(p.id)}`, {method: 'DELETE'}); location.hash = '#/projetos'; }
+    catch (err) { alert(err.message); }
+  };
+
+  if (p.status === 'done') renderSeo(p);
+  if ($('#approve')) $('#approve').onclick = async () => {
+    try {
+      if ($('#save-rv')) await saveRoteiro(p);
+      await api(`/api/projects/${encodeURIComponent(p.id)}/approve`, {method: 'POST'});
+      projeto(p.id);
+    } catch (err) { alert(err.message); }
+  };
+  if ($('#save-rv')) $('#save-rv').onclick = async () => {
+    try { await saveRoteiro(p); alert('Roteiro salvo.'); } catch (err) { alert(err.message); }
+  };
+
+  // Não recarrega durante a revisão, para não apagar o que está sendo editado
+  if (active && p.status !== 'aguardando') timer = setTimeout(() => { if (location.hash === `#/projeto/${p.id}`) projeto(p.id); }, 1500);
+}
+
+async function configuracoes() {
+  const c = await api('/api/config');
+  const yn = (v, t, f) => `<span class="${v ? 'ok' : 'no'}">${v ? t : f}</span>`;
+  setView(`<h1>Configurações</h1><p class="sub">Status real das ferramentas usadas pelo pipeline</p>
+    <div class="card kv">
+      <div>FFmpeg</div><div>${yn(c.ffmpeg, 'Instalado', 'Não encontrado no PATH')}</div>
+      <div>FFprobe</div><div>${yn(c.ffprobe, 'Instalado', 'Não encontrado no PATH')}</div>
+      <div>Narração (gTTS)</div><div>${yn(c.gtts, 'Instalado', 'Instale: pip install gTTS')}</div>
+      <div>Roteiro com IA (Ollama)</div><div>${c.ollama_online
+        ? yn(true, c.ollama_model ? `Online, modelo ${esc(c.ollama_model)}` : 'Online, sem modelo definido (OLLAMA_MODEL)', '')
+        : yn(false, '', 'Offline: roteiro-base será usado')}</div>
+      <div>Pasta de projetos</div><div>${esc(c.home)}</div>
+      <div>IA na nuvem (LLM)</div><div>${yn(c.llm, 'Configurada', 'Não configurada: roteiro-base será usado')}</div>
+    </div>
+    <p class="sub" style="margin-top:16px">Para instalar como app no Android: no Chrome, toque nos três pontinhos e depois em Adicionar à tela inicial.</p>`);
+}
+
+const routes = {dashboard, novo, projetos, config: configuracoes};
+function go() {
+  clearTimeout(timer);
+  const [name, arg] = (location.hash.slice(2) || 'dashboard').split('/');
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.r === name || (name === 'projeto' && a.dataset.r === 'projetos')));
+  const fn = name === 'projeto' ? () => projeto(arg) : (routes[name] || dashboard);
+  Promise.resolve(fn()).catch(err => setView(`<div class="err">${esc(err.message)}</div>`));
+}
+window.addEventListener('hashchange', go);
+go();
+</script>
+</body>
+</html>
