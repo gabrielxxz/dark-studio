@@ -185,7 +185,7 @@ def make_image(title, idx, w, h, path):
 def make_clip(img, audio, out, w, h, dur, fade_in=0.0, fade_out=0.0):
     """Cena com zoom lento (Ken Burns), sincronizada com a narração e com fades de entrada/saída."""
     frames = int(dur * 30) + 2
-    vf = (f"scale={w * 2}:{h * 2},"
+    vf = (f"scale={int(w * 1.3)}:{int(h * 1.3)},"
           f"zoompan=z='min(zoom+0.0006,1.12)':d={frames}:"
           f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h}:fps=30,format=yuv420p")
     if fade_in > 0:
@@ -290,7 +290,7 @@ def run_pipeline(topic, niche_key, fmt, speed, lang, project_dir, progress=None,
         if cancel is not None and cancel.is_set():
             raise Cancelled()
 
-    W, H = (1920, 1080) if fmt == "16:9" else (1080, 1920)
+    W, H = (1280, 720) if fmt == "16:9" else (720, 1280)  # 720p: mais leve no plano gratuito
     d = Path(project_dir)
     d.mkdir(parents=True, exist_ok=True)
 
